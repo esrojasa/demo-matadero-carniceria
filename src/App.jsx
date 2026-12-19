@@ -45,6 +45,14 @@ function cargar() {
   }
 }
 
+const ICONOS = {
+  resumen: <path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z" />,
+  matadero: <path d="M6 20V9l6-5 6 5v11M10 20v-6h4v6M3 20h18" />,
+  carniceria: <path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3" />,
+  finanzas: <path d="M3 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 0V6a2 2 0 0 1 2-2h12M16 14h2" />,
+}
+const NOMBRE_CORTO = { resumen: 'Resumen', matadero: 'Matadero', carniceria: 'Carnicería', finanzas: 'Finanzas' }
+
 export default function App() {
   const [db, setDb] = useState(cargar)
   const [ruta, setRuta] = useState(leerRuta)
@@ -85,6 +93,11 @@ export default function App() {
   }
 
   if (!db.viajes) setDb((d) => ({ ...d, viajes: datosIniciales().viajes }))
+  const selectorPeriodo = (cls) => (
+    <div className={cls} role="group" aria-label="Período">
+      {PERIODOS.map(([id, n]) => <button key={id} className={per === id ? 'activo' : ''} onClick={() => setPer(id)}>{n}</button>)}
+    </div>
+  )
   const area = NAV.find((x) => x.id === ruta.area)
   const Vista = VISTAS[`${ruta.area}-${ruta.sub}`]
   const titulo = area.subs.find((x) => x[0] === ruta.sub)?.[1] || 'Resumen general'
@@ -121,20 +134,33 @@ export default function App() {
             <h1>{titulo}</h1>
           </div>
           <div className="tope-der">
-            {ruta.sub === 'panel' && (
-              <div className="seg" role="group" aria-label="Período">
-                {PERIODOS.map(([id, n]) => <button key={id} className={per === id ? 'activo' : ''} onClick={() => setPer(id)}>{n}</button>)}
-              </div>
-            )}
+            {ruta.sub === 'panel' && selectorPeriodo('seg solo-pc')}
             <span className="guardado" title="Los cambios se guardan solos; no se pierde nada al cerrar la pestaña">✔ Guardado automático · {guardado}</span>
             <span className="fecha-chip">{fecha(hoy())}</span>
-            <button onClick={simularVenta}>+ Simular venta</button>
+            <button onClick={simularVenta}><span className="solo-pc">+ Simular venta</span><span className="solo-movil">+ Venta</span></button>
           </div>
         </header>
-        <main>
+        {area.subs.length > 0 && (
+          <div className="subnav" role="tablist">
+            {area.subs.map(([id, nombre]) => (
+              <button key={id} role="tab" aria-selected={id === ruta.sub} className={id === ruta.sub ? 'activo' : ''} onClick={(e) => { ir(area.id, id); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }) }}>{nombre}</button>
+            ))}
+          </div>
+        )}
+        {ruta.sub === 'panel' && selectorPeriodo('seg solo-movil')}
+        <main key={`${ruta.area}-${ruta.sub}`}>
           <Vista db={db} set={setDb} avisar={avisar} periodo={periodoDe(per)} />
         </main>
       </div>
+
+      <nav className="tab-inferior" aria-label="Secciones">
+        {NAV.map((x) => (
+          <button key={x.id} className={ruta.area === x.id ? 'activo' : ''} onClick={() => ir(x.id, x.subs[0]?.[0] || '')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{ICONOS[x.id]}</svg>
+            <span>{NOMBRE_CORTO[x.id]}</span>
+          </button>
+        ))}
+      </nav>
 
       {aviso && (
         <div key={aviso.id} className="aviso" role="status"><b>{aviso.titulo}</b> {aviso.texto}</div>

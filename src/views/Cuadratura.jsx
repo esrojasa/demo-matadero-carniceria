@@ -128,6 +128,8 @@ export function Cuadratura({ db, set, avisar }) {
             <div className="avance"><div><i style={{ width: `${((b.casillas - b.malas) / b.casillas) * 100}%` }} /></div><small>{b.casillas - b.malas} de {b.casillas} casillas cuadran</small></div>
           )}
 
+          {b.factura && b.malas > 0 && <p className="solo-movil"><button className="secundario" onClick={() => usarGuias(b, b.filas)}>Igualar todo a las guías</button></p>}
+
           {!b.guias.length && <p className="vacio">No hay guías este mes.</p>}
 
           {b.guias.length > 0 && !b.factura && (
@@ -144,7 +146,7 @@ export function Cuadratura({ db, set, avisar }) {
             <div className="scroll">
               <table className="cuadre">
                 <thead>
-                  <tr><th rowSpan={2}>Especie</th><th colSpan={2}>Animales</th><th colSpan={2}>Kilos</th><th rowSpan={2}>Estado</th><th rowSpan={2}></th></tr>
+                  <tr><th rowSpan={2}>Especie</th><th colSpan={2}>Animales</th><th colSpan={2}>Kilos</th><th rowSpan={2} className="m-oculta">Estado</th><th rowSpan={2} className="m-oculta"></th></tr>
                   <tr><th>Guías</th><th>Factura</th><th>Guías</th><th>Factura</th></tr>
                 </thead>
                 <tbody>
@@ -157,8 +159,8 @@ export function Cuadratura({ db, set, avisar }) {
                         <td className="num">{b.factura ? <Celda dif={f.dn} valor={f.fn} onCambio={(v) => ponerLinea(b.factura, f.e, 0, v)} /> : '—'}</td>
                         <td className="num">{num(f.gk)} kg</td>
                         <td className="num">{b.factura ? <Celda dif={f.dk} valor={f.fk} onCambio={(v) => ponerLinea(b.factura, f.e, 1, v)} /> : '—'}</td>
-                        <td>{b.factura ? <Estado ok={ok} texto={ok ? 'Cuadra' : 'Revisar'} /> : <span className="chip gris">Sin factura</span>}</td>
-                        <td>{b.factura && !ok && <button className="enlace" onClick={() => usarGuias(b, [f])}>Igualar a guías</button>}</td>
+                        <td className="m-oculta">{b.factura ? <Estado ok={ok} texto={ok ? 'Cuadra' : 'Revisar'} /> : <span className="chip gris">Sin factura</span>}</td>
+                        <td className="m-oculta">{b.factura && !ok && <button className="enlace" onClick={() => usarGuias(b, [f])}>Igualar a guías</button>}</td>
                       </tr>
                     )
                   })}
@@ -168,7 +170,7 @@ export function Cuadratura({ db, set, avisar }) {
                     <td className="num">{b.factura ? num(suma(b.filas, (f) => f.fn)) : '—'}</td>
                     <td className="num">{num(suma(b.filas, (f) => f.gk))} kg</td>
                     <td className="num">{b.factura ? `${num(suma(b.filas, (f) => f.fk))} kg` : '—'}</td>
-                    <td colSpan={2}>{b.factura && b.malas > 0 && <button className="enlace" onClick={() => usarGuias(b, b.filas)}>Igualar todo a las guías</button>}</td>
+                    <td colSpan={2} className="m-oculta">{b.factura && b.malas > 0 && <button className="enlace" onClick={() => usarGuias(b, b.filas)}>Igualar todo a las guías</button>}</td>
                   </tr>
                 </tbody>
               </table>

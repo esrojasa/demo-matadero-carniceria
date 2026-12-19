@@ -71,6 +71,7 @@ export function PuntoVenta({ db, set, avisar }) {
   const [imprimiendo, setImprimiendo] = useState(false)
   const [codigo, setCodigo] = useState('')
   const [cajon, setCajon] = useState(false)
+  const refCarro = useRef(null)
   const timer = useRef(null)
   const impTimer = useRef(null)
 
@@ -191,7 +192,7 @@ export function PuntoVenta({ db, set, avisar }) {
           </div>
         </section>
 
-        <section className="pos-carro">
+        <section className="pos-carro" ref={refCarro}>
           <h2>Venta en curso</h2>
           {!carro.length ? <p className="vacio">El carro está vacío. Selecciona un producto para pesarlo.</p> : (
             <ul className="carro">
@@ -240,6 +241,12 @@ export function PuntoVenta({ db, set, avisar }) {
           </div>
         </section>
       </div>
+
+      {carro.length > 0 && (
+        <button className="barra-carro" onClick={() => refCarro.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          <span>🛒 {carro.length} {carro.length === 1 ? 'producto' : 'productos'}</span><b>{clp(total)} · Ir a cobrar</b>
+        </button>
+      )}
 
       <div className="columnas fila-impresion">
         <section className="vale-caja">

@@ -1,8 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Cifra } from './ui.jsx'
 import { clp, compacto, descargarCSV } from './util.js'
 
 // Paleta categórica validada (claro, superficie #fff). El gris es solo para "Otras".
+export function useMovil() {
+  const [m, setM] = useState(() => window.innerWidth < 700)
+  useEffect(() => {
+    const f = () => setM(window.innerWidth < 700)
+    window.addEventListener('resize', f)
+    return () => window.removeEventListener('resize', f)
+  }, [])
+  return m
+}
+
 export const C = { vino: '#a4161a', ocre: '#c98a1b', verde: '#009aa3', azul: '#3b5bdb', gris: '#b9b2ab' }
 export const SERIE = [C.vino, C.ocre, C.verde, C.azul]
 
@@ -46,8 +56,10 @@ function Globo({ izq, titulo, filas }) {
 }
 
 // datos: [{ etiqueta, valores: { clave: número } }]
-export function Barras({ datos, series, apilado = false, formato = clp, alto = 230, cada = 1, ancho = 680 }) {
-  const W = ancho
+export function Barras({ datos, series, apilado = false, formato = clp, alto = 230, cada: cada0 = 1, ancho: ancho0 }) {
+  const movil = useMovil()
+  const W = ancho0 ? (movil ? Math.min(ancho0, 340) : ancho0) : movil ? 340 : 680
+  const cada = movil && !ancho0 ? Math.ceil(cada0 * 1.8) : cada0
   const [h, setH] = useState(null)
   const H = alto
   const plotW = W - M.i - M.d
@@ -105,8 +117,10 @@ export function Barras({ datos, series, apilado = false, formato = clp, alto = 2
 }
 
 // series: [{ k, nombre, color, datos: [n], dash }]
-export function Lineas({ etiquetas, series, formato = clp, alto = 230, cada = 1, area = false, ancho = 680 }) {
-  const W = ancho
+export function Lineas({ etiquetas, series, formato = clp, alto = 230, cada: cada0 = 1, area = false, ancho: ancho0 }) {
+  const movil = useMovil()
+  const W = ancho0 ? (movil ? Math.min(ancho0, 340) : ancho0) : movil ? 340 : 680
+  const cada = movil && !ancho0 ? Math.ceil(cada0 * 1.8) : cada0
   const [h, setH] = useState(null)
   const H = alto
   const plotW = W - M.i - M.d
