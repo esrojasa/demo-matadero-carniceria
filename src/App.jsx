@@ -22,14 +22,14 @@ const NAV = [
   { id: 'finanzas', nombre: 'Finanzas', subs: [['panel', 'Panel'], ['pagar', 'Por pagar'], ['cheques', 'Cheques']] },
 ]
 const VISTAS = {
-  'resumen/': Resumen,
-  'matadero/panel': PanelMatadero, 'matadero/faena': Faena, 'matadero/abasteros': Abasteros, 'matadero/cuadratura': Cuadratura, 'matadero/estado': EstadoCuenta, 'matadero/rendimiento': Rendimiento,
-  'carniceria/panel': PanelCarniceria, 'carniceria/pos': PuntoVenta, 'carniceria/ventas': Ventas, 'carniceria/caja': Caja, 'carniceria/cobrar': PorCobrar, 'carniceria/reparto': Reparto,
-  'finanzas/panel': PanelFinanzas, 'finanzas/pagar': PorPagar, 'finanzas/cheques': Cheques,
+  'resumen-': Resumen,
+  'matadero-panel': PanelMatadero, 'matadero-faena': Faena, 'matadero-abasteros': Abasteros, 'matadero-cuadratura': Cuadratura, 'matadero-estado': EstadoCuenta, 'matadero-rendimiento': Rendimiento,
+  'carniceria-panel': PanelCarniceria, 'carniceria-pos': PuntoVenta, 'carniceria-ventas': Ventas, 'carniceria-caja': Caja, 'carniceria-cobrar': PorCobrar, 'carniceria-reparto': Reparto,
+  'finanzas-panel': PanelFinanzas, 'finanzas-pagar': PorPagar, 'finanzas-cheques': Cheques,
 }
 
 function leerRuta() {
-  const [a = 'resumen', s = ''] = location.hash.replace('#', '').split('/')
+  const [a = 'resumen', s = ''] = location.hash.replace('#', '').split('-')
   const area = NAV.find((x) => x.id === a) || NAV[0]
   const sub = area.subs.find((x) => x[0] === s)?.[0] || area.subs[0]?.[0] || ''
   return { area: area.id, sub }
@@ -75,7 +75,7 @@ export default function App() {
 
   const avisar = (titulo, texto) => setAviso({ id: Math.random(), titulo, texto })
   const ir = (area, sub = '') => {
-    location.hash = sub ? `${area}/${sub}` : area
+    location.hash = sub ? `${area}-${sub}` : area
   }
 
   const simularVenta = () => {
@@ -86,7 +86,7 @@ export default function App() {
 
   if (!db.viajes) setDb((d) => ({ ...d, viajes: datosIniciales().viajes }))
   const area = NAV.find((x) => x.id === ruta.area)
-  const Vista = VISTAS[`${ruta.area}/${ruta.sub}`]
+  const Vista = VISTAS[`${ruta.area}-${ruta.sub}`]
   const titulo = area.subs.find((x) => x[0] === ruta.sub)?.[1] || 'Resumen general'
 
   return (

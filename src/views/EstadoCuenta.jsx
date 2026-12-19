@@ -7,7 +7,8 @@ import { clp, descargarCSV, enDias, fecha, hoy, mes, mesActual, nombreMesLargo, 
 const PERIODOS = [['todo', 'Todo el historial'], ['90', 'Últimos 90 días'], ['30', 'Últimos 30 días']]
 
 export function EstadoCuenta({ db, avisar }) {
-  const inicial = Number(sessionStorage.getItem('estadoAbastero')) || 1
+  let inicial = 1
+  try { inicial = Number(sessionStorage.getItem('estadoAbastero')) || 1 } catch { /* sin almacenamiento */ }
   const [id, setId] = useState(inicial)
   const [per, setPer] = useState('todo')
   const [porDiaVista, setPorDia] = useState(false)
@@ -54,7 +55,7 @@ export function EstadoCuenta({ db, avisar }) {
         </div>
         <div className="controles-linea">
           <label>Abastero
-            <select value={id} onChange={(e) => { setId(Number(e.target.value)); sessionStorage.setItem('estadoAbastero', e.target.value) }}>
+            <select value={id} onChange={(e) => { setId(Number(e.target.value)); try { sessionStorage.setItem('estadoAbastero', e.target.value) } catch { /* nada */ } }}>
               {ABASTEROS.map((n, k) => <option key={n} value={k + 1}>{k + 1} · {n}</option>)}
             </select>
           </label>

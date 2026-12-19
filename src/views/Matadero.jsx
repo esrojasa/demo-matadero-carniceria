@@ -353,7 +353,7 @@ export function Abasteros({ db, set, avisar }) {
               <Fichas>
                 <Ficha titulo="Saldo por cobrar" valor={clp(detalle.saldo)} tono={detalle.saldo > 0 ? 'rojo-t' : 'verde-t'} />
               </Fichas>
-              <p><button className="secundario" onClick={() => { sessionStorage.setItem('estadoAbastero', detalle.id); location.hash = 'matadero/estado' }}>📄 Ver estado de cuenta</button></p>
+              <p><button className="secundario" onClick={() => { try { sessionStorage.setItem('estadoAbastero', detalle.id) } catch { /* nada */ } location.hash = 'matadero-estado' }}>📄 Ver estado de cuenta</button></p>
               <h2 className="sub">Registrar abono</h2>
               <Formulario
                 boton="Guardar abono" onGuardar={abonar}

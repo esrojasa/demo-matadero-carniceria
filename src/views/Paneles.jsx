@@ -77,18 +77,18 @@ export function PanelMatadero({ db, periodo: P }) {
   return (
     <>
       <div className="kpis">
-        <Kpi ir="matadero/faena" titulo="Animales faenados" valor={fA.length} formato={num} delta={variacion(fA.length, fP.length)} spark={spark} sufijo={P.vs} />
-        <Kpi ir="matadero/faena" titulo="Kilos faenados" valor={kg(fA)} formato={(n) => `${num(n)} kg`} delta={variacion(kg(fA), kg(fP))} sufijo={P.vs} />
-        <Kpi ir="matadero/faena" titulo="Peso promedio" valor={prom(fA)} formato={(n) => `${num(n)} kg`} delta={variacion(prom(fA), prom(fP))} sufijo={P.vs} />
-        <Kpi ir="matadero/abasteros" titulo="Facturación de faena" valor={fA.filter((a) => a.abastero).length * TARIFA} delta={variacion(fA.length, fP.length)} sufijo={P.vs} />
-        <Kpi ir="matadero/abasteros" titulo="Por cobrar a abasteros" valor={suma(saldos, (a) => a.saldo)} nota={`${saldos.length} abasteros con saldo`} />
-        <Kpi ir="matadero/faena" titulo="Calidad de los datos" valor={limpio} formato={pct} nota={`${conProb} animales con observaciones`} />
-        <Kpi ir="matadero/cuadratura" titulo="Descuadres de cuadratura" valor={descuadres} formato={num} nota={`mes de ${nombreMes(mP)}`} />
-        <Kpi ir="matadero/faena" titulo="Días de faena" valor={new Set(fA.map((a) => a.fecha)).size} formato={num} nota={P.nombre.toLowerCase()} />
+        <Kpi ir="matadero-faena" titulo="Animales faenados" valor={fA.length} formato={num} delta={variacion(fA.length, fP.length)} spark={spark} sufijo={P.vs} />
+        <Kpi ir="matadero-faena" titulo="Kilos faenados" valor={kg(fA)} formato={(n) => `${num(n)} kg`} delta={variacion(kg(fA), kg(fP))} sufijo={P.vs} />
+        <Kpi ir="matadero-faena" titulo="Peso promedio" valor={prom(fA)} formato={(n) => `${num(n)} kg`} delta={variacion(prom(fA), prom(fP))} sufijo={P.vs} />
+        <Kpi ir="matadero-abasteros" titulo="Facturación de faena" valor={fA.filter((a) => a.abastero).length * TARIFA} delta={variacion(fA.length, fP.length)} sufijo={P.vs} />
+        <Kpi ir="matadero-abasteros" titulo="Por cobrar a abasteros" valor={suma(saldos, (a) => a.saldo)} nota={`${saldos.length} abasteros con saldo`} />
+        <Kpi ir="matadero-faena" titulo="Calidad de los datos" valor={limpio} formato={pct} nota={`${conProb} animales con observaciones`} />
+        <Kpi ir="matadero-cuadratura" titulo="Descuadres de cuadratura" valor={descuadres} formato={num} nota={`mes de ${nombreMes(mP)}`} />
+        <Kpi ir="matadero-faena" titulo="Días de faena" valor={new Set(fA.map((a) => a.fecha)).size} formato={num} nota={P.nombre.toLowerCase()} />
       </div>
 
       <div className="rejilla-paneles">
-        <Panel ir="matadero/faena" titulo="Animales por día de faena" sub="Últimas 24 faenas" ancho="doble"
+        <Panel ir="matadero-faena" titulo="Animales por día de faena" sub="Últimas 24 faenas" ancho="doble"
           tabla={{ columnas: ['Día', 'Animales'], filas: porDia.map((d) => [d.titulo, d.valores.n]) }}>
           <Barras datos={porDia} series={[{ k: 'n', nombre: 'Animales', color: C.vino }]} formato={num} cada={3} />
         </Panel>
@@ -100,14 +100,14 @@ export function PanelMatadero({ db, periodo: P }) {
           tabla={{ columnas: ['Semana del', 'Animales'], filas: semanas.map((s) => [corto(s), sem[s]]) }}>
           <Lineas etiquetas={semanas.map(corto)} series={[{ k: 'n', nombre: 'Animales', color: C.vino, datos: semanas.map((s) => sem[s]) }]} formato={num} area cada={2} />
         </Panel>
-        <Panel ir="matadero/abasteros" titulo="Mayores abasteros" sub={P.nombre}>
+        <Panel ir="matadero-abasteros" titulo="Mayores abasteros" sub={P.nombre}>
           <Cortes items={top} formato={(n) => `${n} animales`} />
         </Panel>
         <Panel titulo="Distribución de pesos" sub="Kilos por animal, todos los meses" ancho="doble"
           tabla={{ columnas: ['Rango', 'Animales'], filas: hist.map((h) => [h.titulo, h.valores.n]) }}>
           <Barras datos={hist} series={[{ k: 'n', nombre: 'Animales', color: C.verde }]} formato={num} cada={2} />
         </Panel>
-        <Panel ir="matadero/faena" titulo="Calidad de los datos" sub={P.nombre}
+        <Panel ir="matadero-faena" titulo="Calidad de los datos" sub={P.nombre}
           tabla={{ columnas: ['Estado', 'Animales'], filas: [['Sin observaciones', delMes.length - conProb], ['Con observaciones', conProb]] }}>
           <Dona
             items={[{ nombre: 'Sin observaciones', valor: delMes.length - conProb, color: C.verde }, { nombre: 'Con observaciones', valor: conProb, color: C.vino }]}
@@ -118,7 +118,7 @@ export function PanelMatadero({ db, periodo: P }) {
           tabla={{ columnas: ['Categoría', 'Animales'], filas: donaCats.map((d) => [d.nombre, d.valor]) }}>
           <Dona items={donaCats} formato={num} centro={num(donaCats.reduce((t, x) => t + x.valor, 0))} subcentro="animales" />
         </Panel>
-        <Panel ir="matadero/abasteros" titulo="Facturado vs. cobrado" sub="Servicio de faena por mes" ancho="doble"
+        <Panel ir="matadero-abasteros" titulo="Facturado vs. cobrado" sub="Servicio de faena por mes" ancho="doble"
           tabla={{ columnas: ['Mes', 'Facturado', 'Cobrado'], filas: facturadoCobrado.map((d) => [d.etiqueta, clp(d.valores.fact), clp(d.valores.cob)]) }}>
           <Barras datos={facturadoCobrado} series={[{ k: 'fact', nombre: 'Facturado', color: C.vino }, { k: 'cob', nombre: 'Cobrado', color: C.verde }]} />
         </Panel>
@@ -178,22 +178,22 @@ export function PanelCarniceria({ db, periodo: P }) {
   return (
     <>
       <div className="kpis">
-        <Kpi ir="carniceria/ventas" titulo="Ventas del período" valor={tot(vA)} delta={variacion(tot(vA), tot(vP))} spark={spark} sufijo={P.vs} />
-        <Kpi ir="carniceria/ventas" titulo="Documentos emitidos" valor={vA.length} formato={num} delta={variacion(vA.length, vP.length)} sufijo={P.vs} />
-        <Kpi ir="carniceria/ventas" titulo="Ticket promedio" valor={ticket(vA)} delta={variacion(ticket(vA), ticket(vP))} sufijo={P.vs} />
-        <Kpi ir="carniceria/ventas" titulo="Kilos vendidos" valor={kgs(vA)} formato={(n) => `${num(n)} kg`} delta={variacion(kgs(vA), kgs(vP))} sufijo={P.vs} />
-        <Kpi ir="carniceria/caja" titulo="Ventas de hoy" valor={tot(hoyV)} nota={`${hoyV.length} documentos`} />
-        <Kpi ir="carniceria/cobrar" titulo="Por cobrar a clientes" valor={tot(sinCobrar)} nota={`${sinCobrar.length} facturas pendientes`} />
-        <Kpi ir="carniceria/cobrar" titulo="Ventas a crédito" valor={vA.length ? (credito.length / vA.length) * 100 : 0} formato={pct} nota="de los documentos del período" />
-        <Kpi ir="carniceria/cobrar" titulo="Clientes con factura" valor={new Set(vA.filter((v) => v.tipo === 'factura').map((v) => v.cliente)).size} formato={num} nota={P.nombre.toLowerCase()} />
+        <Kpi ir="carniceria-ventas" titulo="Ventas del período" valor={tot(vA)} delta={variacion(tot(vA), tot(vP))} spark={spark} sufijo={P.vs} />
+        <Kpi ir="carniceria-ventas" titulo="Documentos emitidos" valor={vA.length} formato={num} delta={variacion(vA.length, vP.length)} sufijo={P.vs} />
+        <Kpi ir="carniceria-ventas" titulo="Ticket promedio" valor={ticket(vA)} delta={variacion(ticket(vA), ticket(vP))} sufijo={P.vs} />
+        <Kpi ir="carniceria-ventas" titulo="Kilos vendidos" valor={kgs(vA)} formato={(n) => `${num(n)} kg`} delta={variacion(kgs(vA), kgs(vP))} sufijo={P.vs} />
+        <Kpi ir="carniceria-caja" titulo="Ventas de hoy" valor={tot(hoyV)} nota={`${hoyV.length} documentos`} />
+        <Kpi ir="carniceria-cobrar" titulo="Por cobrar a clientes" valor={tot(sinCobrar)} nota={`${sinCobrar.length} facturas pendientes`} />
+        <Kpi ir="carniceria-cobrar" titulo="Ventas a crédito" valor={vA.length ? (credito.length / vA.length) * 100 : 0} formato={pct} nota="de los documentos del período" />
+        <Kpi ir="carniceria-cobrar" titulo="Clientes con factura" valor={new Set(vA.filter((v) => v.tipo === 'factura').map((v) => v.cliente)).size} formato={num} nota={P.nombre.toLowerCase()} />
       </div>
 
       <div className="rejilla-paneles">
-        <Panel ir="carniceria/ventas" titulo="Ventas diarias" sub="Últimos 30 días, boletas y facturas" ancho="doble"
+        <Panel ir="carniceria-ventas" titulo="Ventas diarias" sub="Últimos 30 días, boletas y facturas" ancho="doble"
           tabla={{ columnas: ['Día', 'Boletas', 'Facturas'], filas: diario.map((d) => [d.titulo, clp(d.valores.boleta), clp(d.valores.factura)]) }}>
           <Barras datos={diario} apilado cada={3} series={[{ k: 'boleta', nombre: 'Boletas', color: C.verde }, { k: 'factura', nombre: 'Facturas', color: C.vino }]} />
         </Panel>
-        <Panel ir="carniceria/caja" titulo="Formas de pago" sub={P.nombre}
+        <Panel ir="carniceria-caja" titulo="Formas de pago" sub={P.nombre}
           tabla={{ columnas: ['Forma', 'Monto'], filas: pagos.map((p) => [p.nombre, clp(p.valor)]) }}>
           <Dona items={pagos} centro={`${pagos.length}`} subcentro="formas de pago" />
         </Panel>
@@ -209,10 +209,10 @@ export function PanelCarniceria({ db, periodo: P }) {
           tabla={{ columnas: ['Día', 'Promedio'], filas: porDow.map((d) => [d.titulo, clp(d.valores.t)]) }}>
           <Barras datos={porDow} series={[{ k: 't', nombre: 'Promedio', color: C.azul }]} />
         </Panel>
-        <Panel ir="carniceria/ventas" titulo="Productos que más venden" sub={P.nombre}>
+        <Panel ir="carniceria-ventas" titulo="Productos que más venden" sub={P.nombre}>
           <Cortes items={topProd} />
         </Panel>
-        <Panel ir="carniceria/cobrar" titulo="Mejores clientes con factura" sub={P.nombre} ancho="doble">
+        <Panel ir="carniceria-cobrar" titulo="Mejores clientes con factura" sub={P.nombre} ancho="doble">
           <Cortes items={topCli} />
         </Panel>
         <Panel titulo="Boletas vs. facturas" sub={P.nombre}>
@@ -296,13 +296,13 @@ export function PanelFinanzas({ db, periodo: P }) {
   return (
     <>
       <div className="kpis">
-        <Kpi destacado ir="carniceria/caja" titulo="Caja hoy" valor={caja} nota="saldo estimado" />
-        <Kpi ir="carniceria/ventas" titulo="Entra en el período" valor={mtd(ent, P.a)} delta={variacion(mtd(ent, P.a), mtd(ent, P.p))} sufijo={P.vs} />
-        <Kpi ir="finanzas/pagar" titulo="Sale en el período" valor={mtd(sal, P.a)} delta={variacion(mtd(sal, P.a), mtd(sal, P.p))} subeEsBueno={false} sufijo={P.vs} />
-        <Kpi ir="finanzas/cheques" titulo="Resultado de caja" valor={resultadoMes} nota="entra menos sale" />
-        <Kpi ir="carniceria/cobrar" titulo="Por cobrar" valor={suma(sinCobrar, (v) => v.total) + porCobrarAb} nota={`${sinCobrar.length} facturas y ${saldosAb.filter((x) => x.s > 0).length} abasteros`} />
-        <Kpi ir="finanzas/pagar" titulo="Por pagar" valor={suma(pendientes) + suma(cheques)} nota={`${pendientes.length} facturas y ${cheques.length} cheques`} />
-        <Kpi ir="finanzas/cheques" titulo="Caja mínima proyectada" valor={proy.minimo} nota="en 30 días, sin ventas nuevas" />
+        <Kpi destacado ir="carniceria-caja" titulo="Caja hoy" valor={caja} nota="saldo estimado" />
+        <Kpi ir="carniceria-ventas" titulo="Entra en el período" valor={mtd(ent, P.a)} delta={variacion(mtd(ent, P.a), mtd(ent, P.p))} sufijo={P.vs} />
+        <Kpi ir="finanzas-pagar" titulo="Sale en el período" valor={mtd(sal, P.a)} delta={variacion(mtd(sal, P.a), mtd(sal, P.p))} subeEsBueno={false} sufijo={P.vs} />
+        <Kpi ir="finanzas-cheques" titulo="Resultado de caja" valor={resultadoMes} nota="entra menos sale" />
+        <Kpi ir="carniceria-cobrar" titulo="Por cobrar" valor={suma(sinCobrar, (v) => v.total) + porCobrarAb} nota={`${sinCobrar.length} facturas y ${saldosAb.filter((x) => x.s > 0).length} abasteros`} />
+        <Kpi ir="finanzas-pagar" titulo="Por pagar" valor={suma(pendientes) + suma(cheques)} nota={`${pendientes.length} facturas y ${cheques.length} cheques`} />
+        <Kpi ir="finanzas-cheques" titulo="Caja mínima proyectada" valor={proy.minimo} nota="en 30 días, sin ventas nuevas" />
         <Kpi titulo="Margen del mes" valor={rA.mar} formato={pct} nota="resultado sobre ingresos" />
       </div>
 
@@ -314,21 +314,21 @@ export function PanelFinanzas({ db, periodo: P }) {
         <Panel titulo="Egresos del período" sub={P.nombre}>
           <Cortes items={egresosL} />
         </Panel>
-        <Panel ir="finanzas/cheques" titulo="Proyección de caja a 30 días" sub="Con y sin ventas nuevas" ancho="doble"
+        <Panel ir="finanzas-cheques" titulo="Proyección de caja a 30 días" sub="Con y sin ventas nuevas" ancho="doble"
           tabla={{ columnas: ['Día', 'Sin ventas', 'Con ventas'], filas: proy.etiquetas.map((e, i) => [e, clp(proy.sin[i]), clp(proy.con[i])]) }}>
           <Lineas etiquetas={proy.etiquetas} cada={5} series={[
             { k: 'con', nombre: 'Con ventas promedio', color: C.verde, datos: proy.con },
             { k: 'sin', nombre: 'Sin ventas nuevas', color: C.vino, datos: proy.sin, dash: true },
           ]} />
         </Panel>
-        <Panel ir="finanzas/pagar" titulo="Compras por proveedor" sub="Últimos 6 meses">
+        <Panel ir="finanzas-pagar" titulo="Compras por proveedor" sub="Últimos 6 meses">
           <Cortes items={topProv} />
         </Panel>
-        <Panel ir="finanzas/pagar" titulo="Compromisos por vencer" sub="Facturas y cheques" ancho="doble"
+        <Panel ir="finanzas-pagar" titulo="Compromisos por vencer" sub="Facturas y cheques" ancho="doble"
           tabla={{ columnas: ['Plazo', 'Facturas', 'Cheques'], filas: venc.map((d) => [d.etiqueta, clp(d.valores.f), clp(d.valores.c)]) }}>
           <Barras datos={venc} apilado series={[{ k: 'f', nombre: 'Facturas', color: C.ocre }, { k: 'c', nombre: 'Cheques', color: C.azul }]} />
         </Panel>
-        <Panel ir="carniceria/cobrar" titulo="Por cobrar" sub="Corriente vs. atrasado"
+        <Panel ir="carniceria-cobrar" titulo="Por cobrar" sub="Corriente vs. atrasado"
           tabla={{ columnas: ['Quién', 'Corriente', 'Atrasado'], filas: cobrar.map((d) => [d.etiqueta, clp(d.valores.corr), clp(d.valores.atr)]) }}>
           <Barras ancho={340} datos={cobrar} apilado series={[{ k: 'corr', nombre: 'Corriente', color: C.verde }, { k: 'atr', nombre: 'Atrasado', color: C.vino }]} />
         </Panel>

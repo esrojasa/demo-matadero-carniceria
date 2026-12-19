@@ -145,7 +145,7 @@ export function PuntoVenta({ db, set, avisar }) {
       <div className="kpis">
         <Kpi titulo="Ventas de hoy" valor={suma(hoyV, (v) => v.total)} nota={`${hoyV.length} documentos`} />
         <Kpi titulo="Ticket promedio" valor={hoyV.length ? suma(hoyV, (v) => v.total) / hoyV.length : 0} nota="de hoy" />
-        <Kpi titulo="Efectivo en el cajón" valor={efectivoHoy} nota="para el cierre de caja" ir="carniceria/caja" />
+        <Kpi titulo="Efectivo en el cajón" valor={efectivoHoy} nota="para el cierre de caja" ir="carniceria-caja" />
         <Kpi titulo="Última venta" valor={ultimas[0]?.total || 0} nota={ultimas[0] ? `${ultimas[0].tipo} ${ultimas[0].numero} · ${ultimas[0].hora}` : 'sin ventas'} />
       </div>
 
@@ -279,7 +279,7 @@ export function PuntoVenta({ db, set, avisar }) {
             ))}
           </tbody>
         </table>
-        <p className="nota">{num(hoyV.length)} documentos hoy. <a className="enlace" href="#carniceria/caja">Ir al cierre de caja →</a></p>
+        <p className="nota">{num(hoyV.length)} documentos hoy. <a className="enlace" href="#carniceria-caja">Ir al cierre de caja →</a></p>
       </section>
     </>
   )

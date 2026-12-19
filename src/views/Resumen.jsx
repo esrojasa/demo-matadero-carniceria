@@ -53,14 +53,14 @@ export function Resumen({ db }) {
   return (
     <>
       <div className="kpis">
-        <Kpi destacado ir="carniceria/caja" titulo="Caja hoy" valor={caja} nota="saldo estimado" spark={proy.con.slice(0, 15)} />
-        <Kpi ir="carniceria/ventas" titulo="Entra en el mes" valor={mtd(ent, mA)} delta={variacion(mtd(ent, mA), mtd(ent, mP))} sufijo="vs. mismo período mes anterior" />
-        <Kpi ir="finanzas/pagar" titulo="Sale en el mes" valor={mtd(sal, mA)} delta={variacion(mtd(sal, mA), mtd(sal, mP))} subeEsBueno={false} sufijo="vs. mismo período mes anterior" />
-        <Kpi ir="carniceria/ventas" titulo="Ventas de la carnicería" valor={suma(ventasA, (v) => v.total)} delta={variacion(suma(ventasA, (v) => v.total), suma(ventasP, (v) => v.total))} sufijo="vs. mismo período mes anterior" />
-        <Kpi ir="matadero/faena" titulo="Animales faenados" valor={faenaA.length} formato={num} delta={variacion(faenaA.length, faenaP.length)} sufijo="vs. mismo período mes anterior" />
-        <Kpi ir="carniceria/cobrar" titulo="Por cobrar" valor={suma(sinCobrar, (v) => v.total) + suma(abasteros, (a) => a.saldo)} nota={`${sinCobrar.length} facturas y ${abasteros.length} abasteros`} />
-        <Kpi ir="finanzas/pagar" titulo="Por pagar" valor={suma(pendientes) + suma(cheques)} nota={`${pendientes.length} facturas y ${cheques.length} cheques`} />
-        <Kpi ir="finanzas/panel" titulo="Caja mínima en 30 días" valor={proy.minimo} nota="sin contar ventas nuevas" />
+        <Kpi destacado ir="carniceria-caja" titulo="Caja hoy" valor={caja} nota="saldo estimado" spark={proy.con.slice(0, 15)} />
+        <Kpi ir="carniceria-ventas" titulo="Entra en el mes" valor={mtd(ent, mA)} delta={variacion(mtd(ent, mA), mtd(ent, mP))} sufijo="vs. mismo período mes anterior" />
+        <Kpi ir="finanzas-pagar" titulo="Sale en el mes" valor={mtd(sal, mA)} delta={variacion(mtd(sal, mA), mtd(sal, mP))} subeEsBueno={false} sufijo="vs. mismo período mes anterior" />
+        <Kpi ir="carniceria-ventas" titulo="Ventas de la carnicería" valor={suma(ventasA, (v) => v.total)} delta={variacion(suma(ventasA, (v) => v.total), suma(ventasP, (v) => v.total))} sufijo="vs. mismo período mes anterior" />
+        <Kpi ir="matadero-faena" titulo="Animales faenados" valor={faenaA.length} formato={num} delta={variacion(faenaA.length, faenaP.length)} sufijo="vs. mismo período mes anterior" />
+        <Kpi ir="carniceria-cobrar" titulo="Por cobrar" valor={suma(sinCobrar, (v) => v.total) + suma(abasteros, (a) => a.saldo)} nota={`${sinCobrar.length} facturas y ${abasteros.length} abasteros`} />
+        <Kpi ir="finanzas-pagar" titulo="Por pagar" valor={suma(pendientes) + suma(cheques)} nota={`${pendientes.length} facturas y ${cheques.length} cheques`} />
+        <Kpi ir="finanzas-panel" titulo="Caja mínima en 30 días" valor={proy.minimo} nota="sin contar ventas nuevas" />
       </div>
 
       {proy.minimo < 0 && (
@@ -70,7 +70,7 @@ export function Resumen({ db }) {
       )}
 
       <div className="rejilla-paneles">
-        <Panel ir="finanzas/panel" titulo="Ventas vs. compras" sub="Últimos 6 meses" ancho="doble"
+        <Panel ir="finanzas-panel" titulo="Ventas vs. compras" sub="Últimos 6 meses" ancho="doble"
           tabla={{ columnas: ['Mes', 'Ventas', 'Compras'], filas: serie.map((s) => [s.etiqueta, clp(s.valores.v), clp(s.valores.c)]) }}>
           <Barras datos={serie} series={[{ k: 'v', nombre: 'Ventas carnicería', color: C.vino }, { k: 'c', nombre: 'Compras', color: C.ocre }]} />
         </Panel>
@@ -81,7 +81,7 @@ export function Resumen({ db }) {
             ))}
           </Tabla>
         </Panel>
-        <Panel ir="finanzas/panel" titulo="Proyección de caja" sub="Próximos 30 días" ancho="doble"
+        <Panel ir="finanzas-panel" titulo="Proyección de caja" sub="Próximos 30 días" ancho="doble"
           tabla={{ columnas: ['Día', 'Sin ventas', 'Con ventas'], filas: proy.etiquetas.map((e, i) => [e, clp(proy.sin[i]), clp(proy.con[i])]) }}>
           <Lineas etiquetas={proy.etiquetas} cada={5} series={[
             { k: 'con', nombre: 'Con ventas promedio', color: C.verde, datos: proy.con },
@@ -95,11 +95,11 @@ export function Resumen({ db }) {
             ))}
           </Tabla>
         </Panel>
-        <Panel ir="carniceria/panel" titulo="Ventas por familia" sub="Mes en curso"
+        <Panel ir="carniceria-panel" titulo="Ventas por familia" sub="Mes en curso"
           tabla={{ columnas: ['Familia', 'Monto'], filas: familias.map((p) => [p.nombre, clp(p.valor)]) }}>
           <Dona items={familias} centro={`${Math.round((familias[0]?.valor / Math.max(1, suma(familias, (x) => x.valor))) * 100)}%`} subcentro={familias[0]?.nombre} />
         </Panel>
-        <Panel ir="matadero/panel" titulo="Animales faenados por semana" sub="Últimas 14 semanas" ancho="doble"
+        <Panel ir="matadero-panel" titulo="Animales faenados por semana" sub="Últimas 14 semanas" ancho="doble"
           tabla={{ columnas: ['Semana del', 'Animales'], filas: semanas.map((s) => [corto(s), sem[s]]) }}>
           <Lineas etiquetas={semanas.map(corto)} cada={2} area formato={num} series={[{ k: 'n', nombre: 'Animales', color: C.vino, datos: semanas.map((s) => sem[s]) }]} />
         </Panel>
